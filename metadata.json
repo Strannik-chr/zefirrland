@@ -1,0 +1,6 @@
+{
+  "name": "ZEFIRELLE — Zephyr Art",
+  "description": "Премиальное цифровое кондитерское ателье и коммерческая образовательная академия зефирной флористики ZEFIRELLE.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

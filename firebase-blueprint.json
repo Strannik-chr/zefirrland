@@ -1,0 +1,373 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "RBAC staff role assignment document keyed by Firebase UID",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["teacher", "moderator", "manager", "admin", "superadmin"] },
+        "twoFactorRequired": { "type": "boolean" },
+        "twoFactorEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "twoFactorRequired", "twoFactorEnabled", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private student and user account profile (PII isolated to owner or staff)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "role": { "type": "string", "enum": ["student", "teacher", "moderator", "manager", "admin", "superadmin"] },
+        "status": { "type": "string", "enum": ["active", "blocked"] },
+        "marketingConsent": { "type": "boolean" },
+        "privacyConsentVersion": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "marketingConsent", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Educational course offered by ZEFIRELLE Academy",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 260 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 4000 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "authorTitle": { "type": "string", "maxLength": 180 },
+        "coverImage": { "type": "string", "maxLength": 500 },
+        "priceKopecks": { "type": "integer" },
+        "oldPriceKopecks": { "type": "integer" },
+        "accessDurationDays": { "type": "integer" },
+        "level": { "type": "string", "enum": ["beginner", "intermediate", "master"] },
+        "lessonsCount": { "type": "integer" },
+        "modulesCount": { "type": "integer" },
+        "outcomes": { "type": "array" },
+        "materialsSummary": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "position": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "title",
+        "subtitle",
+        "description",
+        "authorName",
+        "coverImage",
+        "priceKopecks",
+        "accessDurationDays",
+        "level",
+        "lessonsCount",
+        "modulesCount",
+        "outcomes",
+        "status",
+        "position",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CourseModule": {
+      "title": "CourseModule",
+      "description": "Ordered module inside a course",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "courseStatus": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 600 },
+        "position": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "courseStatus", "title", "position", "createdAt", "updatedAt"]
+    },
+    "LessonOutline": {
+      "title": "LessonOutline",
+      "description": "Publicly visible syllabus outline of a lesson (no private video URLs)",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "moduleId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "courseStatus": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "durationMinutes": { "type": "integer" },
+        "position": { "type": "integer" },
+        "isFreePreview": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "videoStatus": { "type": "string", "enum": ["pending", "processing", "ready", "error"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "moduleId", "courseStatus", "title", "durationMinutes", "position", "isFreePreview", "isPublished", "videoStatus", "createdAt", "updatedAt"]
+    },
+    "LessonContent": {
+      "title": "LessonContent",
+      "description": "Access-controlled private lesson body, video provider ID, recipe notes, and downloadable materials",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "lessonId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "isFreePreview": { "type": "boolean" },
+        "videoProvider": { "type": "string", "enum": ["kinescope", "vimeo_private", "hls_signed"] },
+        "videoAssetId": { "type": "string", "maxLength": 160 },
+        "videoStatus": { "type": "string", "enum": ["pending", "processing", "ready", "error"] },
+        "recipeNotes": { "type": "string", "maxLength": 12000 },
+        "materials": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "lessonId", "isFreePreview", "videoProvider", "videoAssetId", "videoStatus", "recipeNotes", "materials", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Commercial purchase order with immutable course price snapshot in kopecks",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "courseTitleSnapshot": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "basePriceKopecks": { "type": "integer" },
+        "discountKopecks": { "type": "integer" },
+        "finalAmountKopecks": { "type": "integer" },
+        "promoCode": { "type": "string", "maxLength": 40 },
+        "provider": { "type": "string", "enum": ["yookassa", "tbank", "manual_admin"] },
+        "providerPaymentId": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["pending", "paid", "failed", "refunded", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "userEmail",
+        "courseId",
+        "courseTitleSnapshot",
+        "basePriceKopecks",
+        "discountKopecks",
+        "finalAmountKopecks",
+        "provider",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Active course access record keyed deterministically as {userId}_{courseId}",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "courseTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "revoked", "expired"] },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "grantedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userEmail", "courseId", "courseTitle", "status", "grantedBy", "grantedAt", "updatedAt"]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Student lesson completion and last watched second keyed as {userId}_{lessonId}",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "lessonId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "completed": { "type": "boolean" },
+        "lastPositionSeconds": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "lessonId", "completed", "lastPositionSeconds", "updatedAt"]
+    },
+    "PromoCode": {
+      "title": "PromoCode",
+      "description": "Discount promo code managed by Admin",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[A-Z0-9_-]+$" },
+        "discountPercent": { "type": "integer" },
+        "maxUses": { "type": "integer" },
+        "usedCount": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "discountPercent", "maxUses", "usedCount", "isActive", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Moderated student review (never fabricated)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "courseTitle": { "type": "string", "maxLength": 160 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["pending", "published", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "courseTitle", "authorName", "rating", "comment", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["access", "payment", "security", "academy"] },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "category", "isRead", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative and security action journal",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorEmail", "action", "targetType", "targetId", "details", "createdAt"]
+    },
+    "LegalDocument": {
+      "title": "LegalDocument",
+      "description": "Versioned Russian compliance legal document template",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "content": { "type": "string", "minLength": 10, "maxLength": 16000 },
+        "requiresLawyerApproval": { "type": "boolean" },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "title", "version", "content", "requiresLawyerApproval", "isPublic", "updatedAt"]
+    },
+    "ConsentRecord": {
+      "title": "ConsentRecord",
+      "description": "Immutable 152-FZ consent record signed by user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "documentSlug": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "documentVersion": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "accepted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "documentSlug", "documentVersion", "accepted", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Non-secret brand and storefront settings",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "brandSubtitle": { "type": "string", "maxLength": 80 },
+        "customLogoUrl": { "type": "string", "maxLength": 500 },
+        "contactEmail": { "type": "string", "maxLength": 254 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "telegramHandle": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "paymentProviderMode": { "type": "string", "enum": ["yookassa_sandbox", "tbank_sandbox", "manual_invoice"] },
+        "videoProviderMode": { "type": "string", "enum": ["kinescope_adapter", "signed_hls"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brandName", "brandSubtitle", "contactEmail", "paymentProviderMode", "videoProviderMode", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted RBAC staff role documents"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student and user profiles"
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Courses catalog"
+    },
+    "/courses/{courseId}/modules/{moduleId}": {
+      "schema": { "$ref": "#/entities/CourseModule" },
+      "description": "Ordered course modules"
+    },
+    "/courses/{courseId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/LessonOutline" },
+      "description": "Publicly visible course syllabus lessons"
+    },
+    "/lessonContents/{lessonId}": {
+      "schema": { "$ref": "#/entities/LessonContent" },
+      "description": "Protected lesson video IDs, recipes, and downloadable materials"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Commercial purchase orders"
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "Course access grants keyed as {userId}_{courseId}"
+    },
+    "/lessonProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/LessonProgress" },
+      "description": "Student lesson completion progress keyed as {userId}_{lessonId}"
+    },
+    "/promoCodes/{codeId}": {
+      "schema": { "$ref": "#/entities/PromoCode" },
+      "description": "Admin-managed promo codes"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Moderated student reviews"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications"
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin and security audit trail"
+    },
+    "/legalDocuments/{docId}": {
+      "schema": { "$ref": "#/entities/LegalDocument" },
+      "description": "Versioned legal documents"
+    },
+    "/consents/{consentId}": {
+      "schema": { "$ref": "#/entities/ConsentRecord" },
+      "description": "Immutable user consent records"
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Brand and platform public configuration"
+    }
+  }
+}
