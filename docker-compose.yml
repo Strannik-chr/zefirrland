@@ -293,8 +293,18 @@ services:
       NODE_ENV: production
       PORT: "3000"
       API_GATEWAY_URL: http://api-gateway:8080
+      VIDEO_PROVIDER: ${VIDEO_PROVIDER:-local}
+      LOCAL_VIDEO_STORAGE_DIR: /app/storage/videos
+      LOCAL_MEDIA_STORAGE_DIR: /app/storage/media
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-mock}
+      SMS_PROVIDER: ${SMS_PROVIDER:-mock}
+      PAYMENT_TEST_MODE: ${PAYMENT_TEST_MODE:-true}
     ports:
       - "3000:3000"
+    volumes:
+      - storage_data:/app/storage
+      - platform_data:/app/data
+      - backups_data:/app/backups
     depends_on:
       - api-gateway
     networks:
@@ -309,3 +319,6 @@ volumes:
   redis_data:
   rabbitmq_data:
   minio_data:
+  storage_data:
+  platform_data:
+  backups_data:
