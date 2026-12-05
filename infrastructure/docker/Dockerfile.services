@@ -1,0 +1,24 @@
+# ============================================================================
+# ZEFIRELLE — Multi-Stage Go Microservice Container (Apple Silicon & x86_64)
+# Usage: docker build --build-arg SERVICE_NAME=api-gateway -f infrastructure/docker/Dockerfile.services .
+# ============================================================================
+
+FROM golang:1.23-alpine AS builder
+
+ARG SERVICE_NAME=api-gateway
+WORKDIR /src
+
+COPY services/go.mod ./
+COPY services/pkg ./pkg
+COPY services/${SERVICE_NAME} ./${SERVICE_NAME}
+
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/service ./${SERVICE_NAME}
+
+FROM alpine:3.20
+
+RUN adduser -D -u 10001 zefirelle
+WORKDIR /app
+COPY --from=builder /out/service /app/service
+
+USER zefirelle
+ENTRYPOINT ["/app/service"]

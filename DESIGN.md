@@ -33,5 +33,12 @@
   - ScrollTrigger `scrub: 0.8` for Hero floral bouquet lift, floating petal layers, rotating pink rose focus, golden orbital ring, and smooth burgundy-to-cream background transition.
   - Micro-interactions `<= 200ms` using `cubic-bezier(0.16, 1, 0.3, 1)`; compositor properties (`transform`, `opacity`) only.
 
+## Decisions
+- **Date**: 2026-12-03
+- **Decision**: Preserve original ZEFIRELLE gold emblem, chocolate/burgundy Hero composition, and 3-layer scroll-driven WebP flower animation (`FlowerAnimationLayer`), while expanding the public site to 11 dedicated routes (`/`, `/courses`, `/courses/:slug`, `/about-chef`, `/reviews`, `/faq`, `/contacts`, `/privacy`, `/offer`, `/payment/success`, `/payment/error`), adding resume-position playback and signed S3 material links in `CoursePlayer`, adding dangerous-action confirmation and S3 media validation in `AdminPanel`, and removing all hardcoded administrator emails from client code.
+- **Reason**: Combines luxury confectionery editorial identity with a 12-service Go microservice architecture, strict Database-per-Service isolation, and RabbitMQ Transactional Outbox Saga security.
+- **Date**: 2026-12-04
+- **Decision**: Implement `InteractiveMasterclassSection` (`src/components/public/InteractiveMasterclassSection.tsx`) for the «Чему вы научитесь» (`#learn`) section featuring a Pointer Events virtual pastry piping bag (`VirtualPipingBagGraphic`) along a 5-stage horizontal track, paired with 5 WebM/MP4 optimized videos and WebP posters (`public/assets/masterclass/stage-01..05`), `IntersectionObserver` lazy loading, single-active-video playback enforcement, and idle next-stage prefetching.
+
 ## Non-goals
 - No neon colors, blue/purple gradients, fake countdown timers, aggressive sales popups, pill badge clusters, fake reviews, fabricated student photos, or generic SaaS templates.

@@ -340,19 +340,21 @@ export async function markNotificationRead(notificationId: string) {
 }
 
 export async function saveLessonProgress(params: {
-  uid: string;
+  uid?: string;
+  userId?: string;
   courseId: string;
   lessonId: string;
   completed: boolean;
   lastPositionSeconds: number;
 }) {
-  const id = `${params.uid}_${params.lessonId}`;
+  const effectiveUid = params.uid || params.userId || '';
+  const id = `${effectiveUid}_${params.lessonId}`;
   const path = `lessonProgress/${id}`;
   try {
     await setDoc(
       doc(db, 'lessonProgress', id),
       {
-        userId: params.uid,
+        userId: effectiveUid,
         courseId: params.courseId,
         lessonId: params.lessonId,
         completed: params.completed,
@@ -379,6 +381,35 @@ export async function lookupPromoCode(codeInput: string): Promise<PromoCode | nu
   } catch {
     return null;
   }
+}
+
+export async function validateAndCalculatePromo(
+  codeInput: string,
+  basePriceKopecks: number
+): Promise<{
+  valid: boolean;
+  reason?: string;
+  promo?: PromoCode;
+  discountKopecks: number;
+  finalKopecks: number;
+}> {
+  const promo = await lookupPromoCode(codeInput);
+  if (!promo) {
+    return {
+      valid: false,
+      reason: 'Промокод не найден или срок его действия истёк.',
+      discountKopecks: 0,
+      finalKopecks: basePriceKopecks,
+    };
+  }
+  const discountKopecks = Math.floor((basePriceKopecks * promo.discountPercent) / 100);
+  const finalKopecks = Math.max(0, basePriceKopecks - discountKopecks);
+  return {
+    valid: true,
+    promo,
+    discountKopecks,
+    finalKopecks,
+  };
 }
 
 export async function createPendingOrder(params: {
@@ -417,6 +448,41 @@ export async function createPendingOrder(params: {
   try {
     await setDoc(doc(db, 'orders', orderId), payload);
     return { orderId, finalAmountKopecks };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function createCourseOrder(params: {
+  userId: string;
+  userEmail: string;
+  course: Course;
+  amountKopecks: number;
+  discountKopecks: number;
+  finalAmountKopecks: number;
+  promoCodeApplied?: string;
+}): Promise<string> {
+  const orderId = makeSafeId('ord');
+  const path = `orders/${orderId}`;
+  const payload: Record<string, unknown> = {
+    userId: params.userId,
+    userEmail: params.userEmail.toLowerCase(),
+    courseId: params.course.id,
+    courseTitleSnapshot: params.course.title.slice(0, 160),
+    basePriceKopecks: params.amountKopecks,
+    discountKopecks: params.discountKopecks,
+    finalAmountKopecks: params.finalAmountKopecks,
+    provider: 'yookassa',
+    status: 'pending',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  if (params.promoCodeApplied) {
+    payload.promoCode = params.promoCodeApplied;
+  }
+  try {
+    await setDoc(doc(db, 'orders', orderId), payload);
+    return orderId;
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
@@ -470,6 +536,26 @@ export async function submitStudentReview(params: {
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
+}
+
+export async function submitCourseReview(params: {
+  userId: string;
+  courseId: string;
+  courseTitle: string;
+  authorName: string;
+  authorCity?: string;
+  rating: number;
+  text?: string;
+  comment?: string;
+}) {
+  return submitStudentReview({
+    userId: params.userId,
+    courseId: params.courseId,
+    courseTitle: params.courseTitle,
+    authorName: params.authorName,
+    rating: params.rating,
+    comment: params.text || params.comment || '',
+  });
 }
 
 // ============================================================================

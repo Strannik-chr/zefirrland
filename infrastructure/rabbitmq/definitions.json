@@ -1,0 +1,124 @@
+{
+  "rabbit_version": "3.13",
+  "vhosts": [
+    { "name": "zefirelle" }
+  ],
+  "exchanges": [
+    {
+      "name": "zefirelle.events",
+      "vhost": "zefirelle",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false
+    },
+    {
+      "name": "zefirelle.dlx",
+      "vhost": "zefirelle",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false
+    }
+  ],
+  "queues": [
+    {
+      "name": "enrollment.payment_events.q",
+      "vhost": "zefirelle",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "zefirelle.dlx",
+        "x-dead-letter-routing-key": "enrollment.payment_events.dlq",
+        "x-message-ttl": 86400000
+      }
+    },
+    {
+      "name": "enrollment.payment_events.dlq",
+      "vhost": "zefirelle",
+      "durable": true,
+      "auto_delete": false
+    },
+    {
+      "name": "order.payment_status.q",
+      "vhost": "zefirelle",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "zefirelle.dlx",
+        "x-dead-letter-routing-key": "order.payment_status.dlq"
+      }
+    },
+    {
+      "name": "order.payment_status.dlq",
+      "vhost": "zefirelle",
+      "durable": true,
+      "auto_delete": false
+    },
+    {
+      "name": "notification.events.q",
+      "vhost": "zefirelle",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "zefirelle.dlx",
+        "x-dead-letter-routing-key": "notification.events.dlq"
+      }
+    },
+    {
+      "name": "notification.events.dlq",
+      "vhost": "zefirelle",
+      "durable": true,
+      "auto_delete": false
+    }
+  ],
+  "bindings": [
+    {
+      "source": "zefirelle.events",
+      "vhost": "zefirelle",
+      "destination": "enrollment.payment_events.q",
+      "destination_type": "queue",
+      "routing_key": "payment.*"
+    },
+    {
+      "source": "zefirelle.events",
+      "vhost": "zefirelle",
+      "destination": "order.payment_status.q",
+      "destination_type": "queue",
+      "routing_key": "payment.*"
+    },
+    {
+      "source": "zefirelle.events",
+      "vhost": "zefirelle",
+      "destination": "notification.events.q",
+      "destination_type": "queue",
+      "routing_key": "enrollment.*"
+    },
+    {
+      "source": "zefirelle.events",
+      "vhost": "zefirelle",
+      "destination": "notification.events.q",
+      "destination_type": "queue",
+      "routing_key": "auth.*"
+    },
+    {
+      "source": "zefirelle.dlx",
+      "vhost": "zefirelle",
+      "destination": "enrollment.payment_events.dlq",
+      "destination_type": "queue",
+      "routing_key": "enrollment.payment_events.dlq"
+    },
+    {
+      "source": "zefirelle.dlx",
+      "vhost": "zefirelle",
+      "destination": "order.payment_status.dlq",
+      "destination_type": "queue",
+      "routing_key": "order.payment_status.dlq"
+    },
+    {
+      "source": "zefirelle.dlx",
+      "vhost": "zefirelle",
+      "destination": "notification.events.dlq",
+      "destination_type": "queue",
+      "routing_key": "notification.events.dlq"
+    }
+  ]
+}

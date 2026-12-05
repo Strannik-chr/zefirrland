@@ -1,6 +1,7 @@
 export type RoleType =
   | 'student'
   | 'teacher'
+  | 'curator'
   | 'moderator'
   | 'manager'
   | 'admin'
@@ -11,6 +12,137 @@ export type CourseLevel = 'beginner' | 'intermediate' | 'master';
 export type VideoStatus = 'pending' | 'processing' | 'ready' | 'error';
 export type OrderStatus = 'pending' | 'paid' | 'failed' | 'refunded' | 'cancelled';
 export type EnrollmentStatus = 'active' | 'revoked' | 'expired';
+export type LessonType = 'video' | 'text' | 'pdf' | 'image';
+export type LessonContentType = LessonType;
+
+export type CourseInfoBlockType =
+  | 'program'
+  | 'outcomes'
+  | 'requirements'
+  | 'inventory'
+  | 'audience'
+  | 'format'
+  | 'access_duration'
+  | 'faq'
+  | 'for_whom'
+  | 'what_you_learn'
+  | 'tools_and_ingredients'
+  | 'included_in_course'
+  | 'learning_format'
+  | 'expected_results'
+  | 'custom';
+
+export interface CourseInfoBlock {
+  id: string;
+  courseId: string;
+  blockType?: CourseInfoBlockType;
+  type?: CourseInfoBlockType;
+  title: string;
+  content: string;
+  items?: string[];
+  bulletItems?: string[];
+  isVisible: boolean;
+  position: number;
+  updatedAt?: unknown;
+}
+
+export interface VideoMarkerAttachment {
+  id?: string;
+  type: 'photo' | 'pdf' | 'link';
+  title: string;
+  name?: string;
+  sizeLabel?: string;
+  url: string;
+}
+
+export type VideoMarkerKind = 'chapter' | 'marker' | 'overlay_tip';
+
+export interface VideoMarkerItem {
+  id: string;
+  videoId: string;
+  courseId: string;
+  lessonId: string;
+  kind: VideoMarkerKind;
+  startTimeSec: number;
+  endTimeSec: number;
+  overlayAppearSec?: number;
+  overlayDisappearSec?: number;
+  title: string;
+  description: string;
+  attachments: VideoMarkerAttachment[];
+  position: number;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type MediaAssetCategory = 'video' | 'image' | 'cover' | 'pdf' | 'other';
+
+export interface MediaAssetItem {
+  id: string;
+  title: string;
+  fileName?: string;
+  category: MediaAssetCategory;
+  url: string;
+  storageKey: string;
+  mimeType: string;
+  sizeBytes: number;
+  sizeLabel?: string;
+  tags?: string[];
+  usedInCourseIds: string[];
+  linkedCourseIds?: string[];
+  uploadedBy: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface SupportMessageItem {
+  id: string;
+  ticketId: string;
+  senderId: string;
+  senderName: string;
+  senderRole: 'student' | 'admin';
+  body: string;
+  createdAt: string;
+}
+
+export interface SupportTicketItem {
+  id: string;
+  userId: string;
+  userEmail: string;
+  userName: string;
+  subject: string;
+  category: 'technical' | 'access' | 'payment' | 'recipe' | 'general';
+  status: 'open' | 'answered' | 'closed';
+  courseId?: string;
+  courseTitle?: string;
+  messages: SupportMessageItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VideoTelemetryEvent {
+  id: string;
+  userId: string;
+  courseId: string;
+  lessonId: string;
+  videoId: string;
+  eventType: 'view_start' | 'segment_replay' | 'drop_off' | 'lesson_complete' | 'marker_click';
+  markerId?: string;
+  positionSec: number;
+  createdAt: string;
+}
+
+export interface TrashItem {
+  id: string;
+  entityType: 'course' | 'module' | 'lesson' | 'media';
+  entityId: string;
+  title: string;
+  deletedBy: string;
+  deletedByEmail?: string;
+  deletedAt: string;
+  restoredAt?: string;
+  snapshot: Record<string, unknown>;
+}
 
 export interface AdminRoleRecord {
   id: string;
@@ -29,6 +161,8 @@ export interface UserProfile {
   email: string;
   displayName: string;
   phone?: string;
+  city?: string;
+  bio?: string;
   role: RoleType;
   status: 'active' | 'blocked';
   marketingConsent: boolean;
@@ -46,14 +180,20 @@ export interface Course {
   authorName: string;
   authorTitle?: string;
   coverImage: string;
+  photoGallery?: string[];
+  galleryImages?: string[];
   priceKopecks: number;
   oldPriceKopecks?: number;
+  isFree?: boolean;
   accessDurationDays: number;
+  durationLabel?: string;
   level: CourseLevel;
   lessonsCount: number;
   modulesCount: number;
   outcomes: string[];
   materialsSummary?: string;
+  sequentialProgression?: boolean;
+  infoBlocks?: CourseInfoBlock[];
   status: CourseStatus;
   position: number;
   createdAt?: unknown;
@@ -65,7 +205,7 @@ export interface CourseModule {
   courseId: string;
   courseStatus: CourseStatus;
   title: string;
-  description?: string;
+  description: string;
   position: number;
   createdAt?: unknown;
   updatedAt?: unknown;
@@ -78,6 +218,7 @@ export interface LessonMaterial {
   sizeLabel: string;
   storageKey: string;
   contentPreview: string;
+  url?: string;
 }
 
 export interface LessonOutline {
@@ -86,10 +227,14 @@ export interface LessonOutline {
   moduleId: string;
   courseStatus: CourseStatus;
   title: string;
-  summary?: string;
+  summary: string;
+  lessonType?: LessonType;
+  contentType?: LessonContentType;
+  videoUrl?: string;
   durationMinutes: number;
   position: number;
   isFreePreview: boolean;
+  lockUntilPreviousCompleted?: boolean;
   isPublished: boolean;
   videoStatus: VideoStatus;
   createdAt?: unknown;
@@ -102,9 +247,14 @@ export interface LessonContent {
   isFreePreview: boolean;
   videoProvider: 'kinescope' | 'vimeo_private' | 'hls_signed';
   videoAssetId: string;
+  videoUrl?: string;
   videoStatus: VideoStatus;
   recipeNotes: string;
+  homeworkPrompt?: string;
+  imageGallery?: string[];
   materials: LessonMaterial[];
+  attachments?: VideoMarkerAttachment[];
+  markers?: VideoMarkerItem[];
   updatedAt?: unknown;
 }
 
@@ -118,8 +268,11 @@ export interface Order {
   discountKopecks: number;
   finalAmountKopecks: number;
   promoCode?: string;
-  provider: 'yookassa' | 'tbank' | 'manual_admin';
+  promoCodeApplied?: string;
+  provider: 'yookassa' | 'tbank' | 'test_sandbox' | 'manual_admin';
   providerPaymentId?: string;
+  isTestPayment?: boolean;
+  isSandboxPayment?: boolean;
   status: OrderStatus;
   createdAt?: unknown;
   updatedAt?: unknown;
@@ -131,9 +284,11 @@ export interface Enrollment {
   userEmail: string;
   courseId: string;
   courseTitle: string;
+  courseTitleSnapshot?: string;
   orderId?: string;
   status: EnrollmentStatus;
   grantedBy: string;
+  grantReason?: string;
   grantedAt?: unknown;
   expiresAt?: string;
   updatedAt?: unknown;
@@ -156,6 +311,9 @@ export interface PromoCode {
   maxUses: number;
   usedCount: number;
   isActive: boolean;
+  active?: boolean;
+  expiresAt?: string;
+  applicableCourseIds?: string[];
   createdAt?: unknown;
   updatedAt?: unknown;
 }
@@ -166,8 +324,10 @@ export interface Review {
   courseId: string;
   courseTitle: string;
   authorName: string;
+  authorCity?: string;
   rating: number;
   comment: string;
+  text?: string;
   status: 'pending' | 'published' | 'rejected';
   createdAt?: unknown;
   updatedAt?: unknown;
@@ -179,6 +339,8 @@ export interface NotificationItem {
   title: string;
   body: string;
   category: 'access' | 'payment' | 'security' | 'academy';
+  notificationKind?: 'announcement' | 'new_course' | 'lesson_update' | 'special_offer' | 'system';
+  kind?: 'announcement' | 'new_course' | 'lesson_update' | 'special_offer' | 'system';
   isRead: boolean;
   createdAt?: unknown;
   updatedAt?: unknown;
@@ -209,9 +371,12 @@ export interface LegalDocument {
 export interface SiteSettings {
   brandName: string;
   brandSubtitle: string;
+  brandTitle?: string;
   customLogoUrl?: string;
   contactEmail: string;
   contactPhone?: string;
+  supportEmail?: string;
+  supportPhone?: string;
   telegramHandle?: string;
   city?: string;
   paymentProviderMode: 'yookassa_sandbox' | 'tbank_sandbox' | 'manual_invoice';
@@ -255,6 +420,18 @@ export const RBAC_PERMISSION_MATRIX: Record<
     canManageStudents: false,
     canManagePayments: false,
     canModerateReviews: false,
+    canManageRoles: false,
+    canViewAuditLogs: false,
+  },
+  curator: {
+    labelRu: 'Куратор обучения',
+    description: 'Проверка прогресса учеников, ответы на вопросы в поддержке и модерация отзывов',
+    canAccessAdmin: true,
+    requires2FA: false,
+    canManageCourses: true,
+    canManageStudents: true,
+    canManagePayments: false,
+    canModerateReviews: true,
     canManageRoles: false,
     canViewAuditLogs: false,
   },
@@ -323,7 +500,12 @@ export function formatMoscowDateTime(value: unknown): string {
   let date: Date | null = null;
   if (value instanceof Date) {
     date = value;
-  } else if (typeof value === 'object' && value !== null && 'toDate' in value && typeof (value as { toDate: () => Date }).toDate === 'function') {
+  } else if (
+    typeof value === 'object' &&
+    value !== null &&
+    'toDate' in value &&
+    typeof (value as { toDate: () => Date }).toDate === 'function'
+  ) {
     date = (value as { toDate: () => Date }).toDate();
   } else if (typeof value === 'string' || typeof value === 'number') {
     date = new Date(value);
@@ -343,4 +525,11 @@ export function levelLabelRu(level: CourseLevel): string {
   if (level === 'beginner') return 'С нуля';
   if (level === 'intermediate') return 'Уверенный уровень';
   return 'Мастер-класс';
+}
+
+export function formatTimecode(secondsInput: number): string {
+  const totalSec = Math.max(0, Math.floor(secondsInput || 0));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }

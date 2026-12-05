@@ -1,0 +1,311 @@
+# ============================================================================
+# ZEFIRELLE — Full Microservices Stack (Local Development & Apple Silicon M1/M2/M3/M4)
+# Start with: docker compose up --build
+# ============================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PG_DATABASE:-zefirelle}
+      POSTGRES_USER: ${PG_MIGRATION_USER:-zefirelle_migrator}
+      POSTGRES_PASSWORD: ${PG_MIGRATION_PASSWORD:-zefirelle_local_dev_pwd}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_initial_schema.sql:ro
+      - ./infrastructure/postgres/002_microservices_isolation.sql:/docker-entrypoint-initdb.d/002_microservices_isolation.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_MIGRATION_USER:-zefirelle_migrator} -d ${PG_DATABASE:-zefirelle}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - zefirelle_net
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - zefirelle_net
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-zefirelle}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-zefirelle_rmq_local_pwd}
+      RABBITMQ_DEFAULT_VHOST: zefirelle
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - ./infrastructure/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - zefirelle_net
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-zefirelle_minio}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-zefirelle_minio_secret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - zefirelle_net
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.services
+      args:
+        SERVICE_NAME: api-gateway
+    environment:
+      PORT: "8080"
+      AUTH_SERVICE_URL: http://auth-service:8081
+      USER_SERVICE_URL: http://user-service:8082
+      COURSE_SERVICE_URL: http://course-service:8083
+      LEARNING_SERVICE_URL: http://learning-service:8084
+      ORDER_SERVICE_URL: http://order-service:8085
+      PAYMENT_SERVICE_URL: http://payment-service:8086
+      ENROLLMENT_SERVICE_URL: http://enrollment-service:8087
+      VIDEO_SERVICE_URL: http://video-service:8088
+      MEDIA_SERVICE_URL: http://media-service:8089
+      NOTIFICATION_SERVICE_URL: http://notification-service:8090
+      ADMIN_SERVICE_URL: http://admin-service:8091
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - zefirelle_net
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.services
+      args:
+        SERVICE_NAME: auth-service
+    environment:
+      PORT: "8081"
+      DB_SCHEMA: auth_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - zefirelle_net
+
+  user-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.services
+      args:
+        SERVICE_NAME: user-service
+    environment:
+      PORT: "8082"
+      DB_SCHEMA: user_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - zefirelle_net
+
+  course-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.services
+      args:
+        SERVICE_NAME: course-service
+    environment:
+      PORT: "8083"
+      DB_SCHEMA: course_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - zefirelle_net
+
+  learning-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.services
+      args:
+        SERVICE_NAME: learning-service
+    environment:
+      PORT: "8084"
+      DB_SCHEMA: learning_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - zefirelle_net
+
+  order-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.services
+      args:
+        SERVICE_NAME: order-service
+    environment:
+      PORT: "8085"
+      DB_SCHEMA: order_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - zefirelle_net
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.services
+      args:
+        SERVICE_NAME: payment-service
+    environment:
+      PORT: "8086"
+      DB_SCHEMA: payment_db
+      YOOKASSA_WEBHOOK_SECRET: ${YOOKASSA_WEBHOOK_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - zefirelle_net
+
+  enrollment-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.services
+      args:
+        SERVICE_NAME: enrollment-service
+    environment:
+      PORT: "8087"
+      DB_SCHEMA: enrollment_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - zefirelle_net
+
+  video-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.services
+      args:
+        SERVICE_NAME: video-service
+    environment:
+      PORT: "8088"
+      DB_SCHEMA: video_db
+      KINESCOPE_PLAYBACK_SIGNING_SECRET: ${KINESCOPE_PLAYBACK_SIGNING_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - zefirelle_net
+
+  media-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.services
+      args:
+        SERVICE_NAME: media-service
+    environment:
+      PORT: "8089"
+      DB_SCHEMA: media_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    networks:
+      - zefirelle_net
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.services
+      args:
+        SERVICE_NAME: notification-service
+    environment:
+      PORT: "8090"
+      DB_SCHEMA: notification_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - zefirelle_net
+
+  admin-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.services
+      args:
+        SERVICE_NAME: admin-service
+    environment:
+      PORT: "8091"
+      DB_SCHEMA: admin_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - zefirelle_net
+
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.web
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      API_GATEWAY_URL: http://api-gateway:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api-gateway
+    networks:
+      - zefirelle_net
+
+networks:
+  zefirelle_net:
+    driver: bridge
+
+volumes:
+  pg_data:
+  redis_data:
+  rabbitmq_data:
+  minio_data:

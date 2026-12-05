@@ -6,3 +6,13 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local video & private media storage (strictly excluded from GitHub repository)
+storage/
+storage/videos/
+storage/media/
+
+# Local runtime state & platform backups (never commit data snapshots or secrets)
+data/*.json
+backups/
+

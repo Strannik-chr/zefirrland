@@ -3,7 +3,6 @@ import { ArrowRight, ChevronDown, Mail, MapPin, Phone, Send, Star } from 'lucide
 import {
   BRAND_IMAGES,
   FAQ_ITEMS,
-  LEARNING_PILLARS,
 } from '../../data/brandCatalog';
 import {
   Course,
@@ -14,6 +13,8 @@ import {
   SiteSettings,
 } from '../../types/platform';
 import { BrandLogo } from './BrandLogo';
+import { InteractiveMasterclassSection } from './InteractiveMasterclassSection';
+import { PublicPageId } from './PublicPages';
 
 interface AtelierSectionsProps {
   courses: Course[];
@@ -24,6 +25,7 @@ interface AtelierSectionsProps {
   onSelectCourse: (course: Course) => void;
   onOpenLegalDoc: (doc: LegalDocument) => void;
   onOpenAuth: () => void;
+  onNavigatePage?: (page: PublicPageId) => void;
 }
 
 export function AtelierSections({
@@ -35,117 +37,16 @@ export function AtelierSections({
   onSelectCourse,
   onOpenLegalDoc,
   onOpenAuth,
+  onNavigatePage,
 }: AtelierSectionsProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
     <>
       {/* =====================================================================
-          SECTION 1: ЧЕМУ ВЫ НАУЧИТЕСЬ (Cream Surface + 5 Original Photos)
+          SECTION 1: ЧЕМУ ВЫ НАУЧИТЕСЬ (Interactive Masterclass with Piping Bag)
       ===================================================================== */}
-      <section id="learn" className="bg-[#F7EDE3] text-[#34201D] py-20 md:py-28">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="max-w-2xl space-y-4 mb-16 md:mb-20">
-            <div className="flex items-center gap-3">
-              <span className="text-[#C6A16B] text-xs" aria-hidden="true">✦</span>
-              <p className="font-editorial text-[14px] tracking-[0.22em] uppercase text-[#A98A60]">
-                Программа мастерства
-              </p>
-            </div>
-            <h2 className="font-editorial text-[clamp(2.4rem,4.2vw,3.6rem)] leading-[1.06] font-normal text-[#34201D]">
-              Чему вы <span className="italic font-light">научитесь</span>
-            </h2>
-            <div className="w-40 h-px bg-gradient-to-r from-[#C6A16B]/75 to-transparent" />
-            <p className="font-editorial text-[19px] text-[#6E584F] leading-relaxed">
-              Практические навыки, готовые изделия и профессиональный результат.
-            </p>
-          </div>
-
-          {/* Editorial Asymmetric 5-Pillar Grid */}
-          <div className="space-y-12 md:space-y-16">
-            {/* Row 1: Two large sculptural pillars */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-              <article className="lg:col-span-7 group">
-                <div className="overflow-hidden rounded-[2px] border border-[#49302A]/12 bg-[#FFF9F2] aspect-[4/3]">
-                  <img
-                    src={LEARNING_PILLARS[0].image}
-                    alt={LEARNING_PILLARS[0].alt}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="pt-5 flex items-baseline gap-4">
-                  <span className="font-editorial text-2xl text-[#A98A60] tabular-nums shrink-0">
-                    {LEARNING_PILLARS[0].index}
-                  </span>
-                  <div className="space-y-2">
-                    <h3 className="font-editorial text-[26px] leading-snug text-[#34201D]">
-                      {LEARNING_PILLARS[0].title}
-                    </h3>
-                    <p className="text-[14px] leading-[1.68] text-[#78645A] max-w-xl">
-                      {LEARNING_PILLARS[0].description}
-                    </p>
-                  </div>
-                </div>
-              </article>
-
-              <article className="lg:col-span-5 lg:mt-14 group">
-                <div className="overflow-hidden rounded-[2px] border border-[#49302A]/12 bg-[#FFF9F2] aspect-[4/3]">
-                  <img
-                    src={LEARNING_PILLARS[1].image}
-                    alt={LEARNING_PILLARS[1].alt}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="pt-5 flex items-baseline gap-4">
-                  <span className="font-editorial text-2xl text-[#A98A60] tabular-nums shrink-0">
-                    {LEARNING_PILLARS[1].index}
-                  </span>
-                  <div className="space-y-2">
-                    <h3 className="font-editorial text-[24px] leading-snug text-[#34201D]">
-                      {LEARNING_PILLARS[1].title}
-                    </h3>
-                    <p className="text-[14px] leading-[1.68] text-[#78645A]">
-                      {LEARNING_PILLARS[1].description}
-                    </p>
-                  </div>
-                </div>
-              </article>
-            </div>
-
-            {/* Row 2: Three balanced editorial columns */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-6 border-t border-[#49302A]/12">
-              {LEARNING_PILLARS.slice(2).map((pillar) => (
-                <article key={pillar.index} className="group flex flex-col">
-                  <div className="overflow-hidden rounded-[2px] border border-[#49302A]/12 bg-[#FFF9F2] aspect-[4/3]">
-                    <img
-                      src={pillar.image}
-                      alt={pillar.alt}
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="pt-5 space-y-2">
-                    <span className="block text-[12px] tracking-[0.18em] text-[#A98A60] tabular-nums">
-                      {pillar.index}
-                    </span>
-                    <h3 className="font-editorial text-[23px] leading-snug text-[#34201D]">
-                      {pillar.title}
-                    </h3>
-                    <p className="text-[14px] leading-[1.65] text-[#78645A]">
-                      {pillar.description}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      <InteractiveMasterclassSection />
 
       {/* =====================================================================
           SECTION 2: О ПРОГРАММЕ И ФИЛОСОФИИ АТЕЛЬЕ (Deep Burgundy Signature Band)
@@ -153,7 +54,7 @@ export function AtelierSections({
       <section id="about" className="bg-[#351A19] text-[#F9EFE5] py-20 md:py-28">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-5 space-y-6">
+            <div className="relative z-20 lg:col-span-5 space-y-6">
               <p className="text-[12px] tracking-[0.22em] uppercase text-[#C6A16B]">
                 О программе ZEFIRELLE
               </p>
@@ -177,44 +78,44 @@ export function AtelierSections({
 
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="border border-[#C6A16B]/30 bg-[#541426]/35 p-7 rounded-sm space-y-3">
-                <p className="text-[11px] tracking-[0.2em] uppercase text-[#E2C18A]">Технология</p>
-                <h3 className="font-editorial text-2xl text-[#F9EFE5]">
+                <p className="relative z-20 text-[11px] tracking-[0.2em] uppercase text-[#E2C18A]">Технология</p>
+                <h3 className="relative z-20 font-editorial text-2xl text-[#F9EFE5]">
                   Стабильная масса с первого раза
                 </h3>
-                <p className="text-[14px] leading-relaxed text-[#F9EFE5]/75">
+                <p className="relative z-20 text-[14px] leading-relaxed text-[#F9EFE5]/75">
                   Подробные температурные ориентиры для сиропа, пюре и агар-агара позволяют получать
                   плотный, но невесомый лепесток даже в домашних условиях.
                 </p>
               </div>
 
               <div className="border border-[#C6A16B]/30 bg-[#541426]/35 p-7 rounded-sm space-y-3">
-                <p className="text-[11px] tracking-[0.2em] uppercase text-[#E2C18A]">Колористика</p>
-                <h3 className="font-editorial text-2xl text-[#F9EFE5]">
+                <p className="relative z-20 text-[11px] tracking-[0.2em] uppercase text-[#E2C18A]">Колористика</p>
+                <h3 className="relative z-20 font-editorial text-2xl text-[#F9EFE5]">
                   Благородные природные оттенки
                 </h3>
-                <p className="text-[14px] leading-relaxed text-[#F9EFE5]/75">
+                <p className="relative z-20 text-[14px] leading-relaxed text-[#F9EFE5]/75">
                   Никаких искусственных кислотных цветов — работа с пудровыми, сливочными,
                   сиреневыми и фисташковыми полутонами на базе натуральных ягод.
                 </p>
               </div>
 
               <div className="border border-[#C6A16B]/30 bg-[#541426]/35 p-7 rounded-sm space-y-3">
-                <p className="text-[11px] tracking-[0.2em] uppercase text-[#E2C18A]">Формат</p>
-                <h3 className="font-editorial text-2xl text-[#F9EFE5]">
+                <p className="relative z-20 text-[11px] tracking-[0.2em] uppercase text-[#E2C18A]">Формат</p>
+                <h3 className="relative z-20 font-editorial text-2xl text-[#F9EFE5]">
                   Удобный личный кабинет LMS
                 </h3>
-                <p className="text-[14px] leading-relaxed text-[#F9EFE5]/75">
+                <p className="relative z-20 text-[14px] leading-relaxed text-[#F9EFE5]/75">
                   Видеоуроки высокой чёткости с макросъёмкой постановки насадки, PDF-рецептуры,
                   калькулятор себестоимости и отметка прогресса по каждому уроку.
                 </p>
               </div>
 
               <div className="border border-[#C6A16B]/30 bg-[#541426]/35 p-7 rounded-sm space-y-3">
-                <p className="text-[11px] tracking-[0.2em] uppercase text-[#E2C18A]">Результат</p>
-                <h3 className="font-editorial text-2xl text-[#F9EFE5]">
+                <p className="relative z-20 text-[11px] tracking-[0.2em] uppercase text-[#E2C18A]">Результат</p>
+                <h3 className="relative z-20 font-editorial text-2xl text-[#F9EFE5]">
                   Готовая подарочная коллекция
                 </h3>
-                <p className="text-[14px] leading-relaxed text-[#F9EFE5]/75">
+                <p className="relative z-20 text-[14px] leading-relaxed text-[#F9EFE5]/75">
                   Вы не просто учите отдельные цветы, а собираете законченные букеты и шляпные
                   коробки, готовые к вручению или приёму коммерческих заказов.
                 </p>
@@ -230,7 +131,7 @@ export function AtelierSections({
       <section id="courses" className="bg-[#FCF6EF] text-[#34201D] py-20 md:py-28">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-            <div className="space-y-3 max-w-2xl">
+            <div className="relative z-20 space-y-3 max-w-2xl">
               <p className="text-[12px] tracking-[0.22em] uppercase text-[#A98A60]">
                 Образовательные программы
               </p>
@@ -246,10 +147,10 @@ export function AtelierSections({
 
           {courses.length === 0 ? (
             <div className="border border-[#49302A]/15 bg-[#FFF9F2] p-12 text-center rounded-sm space-y-3">
-              <p className="font-editorial text-2xl text-[#34201D]">
+              <p className="relative z-20 font-editorial text-2xl text-[#34201D]">
                 Каталог программ готовится к публикации
               </p>
-              <p className="text-sm text-[#78645A] max-w-md mx-auto">
+              <p className="relative z-20 text-sm text-[#78645A] max-w-md mx-auto">
                 Администратор академии может опубликовать курсы или выполнить первичную
                 инициализацию программ в панели управления.
               </p>
@@ -261,7 +162,7 @@ export function AtelierSections({
                 return (
                   <article
                     key={course.id}
-                    className="bg-[#FFF9F2] border border-[#49302A]/14 rounded-sm overflow-hidden flex flex-col justify-between transition-transform duration-300 hover:-translate-y-0.5"
+                    className="bg-[#FFF9F2] border border-[#49302A]/14 rounded-sm overflow-hidden flex flex-col justify-between transition-shadow duration-300 hover:shadow-[0_12px_30px_rgba(52,32,29,0.08)]"
                   >
                     <div>
                       <button
@@ -278,7 +179,7 @@ export function AtelierSections({
                         />
                       </button>
 
-                      <div className="p-6 sm:p-7 space-y-4">
+                      <div className="relative z-20 p-6 sm:p-7 space-y-4">
                         <div className="flex items-center gap-2 text-[12px] text-[#78645A]">
                           <span>{levelLabelRu(course.level)}</span>
                           <span aria-hidden="true">·</span>
@@ -303,7 +204,7 @@ export function AtelierSections({
                       </div>
                     </div>
 
-                    <div className="px-6 sm:px-7 pb-7 pt-4 border-t border-[#49302A]/10 flex items-end justify-between gap-4">
+                    <div className="relative z-20 px-6 sm:px-7 pb-7 pt-4 border-t border-[#49302A]/10 flex items-end justify-between gap-4">
                       <div>
                         <span className="block text-[11px] tracking-[0.14em] uppercase text-[#A18B7C]">
                           {course.priceKopecks === 0 ? 'Открытый доступ' : 'Стоимость программы'}
@@ -344,7 +245,7 @@ export function AtelierSections({
       ===================================================================== */}
       <section id="works" className="bg-[#F7EDE3] text-[#34201D] py-20 md:py-28 border-t border-[#49302A]/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end mb-14">
+          <div className="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end mb-14">
             <div className="lg:col-span-7 space-y-3">
               <p className="text-[12px] tracking-[0.22em] uppercase text-[#A98A60]">
                 Эстетика работ
@@ -394,7 +295,7 @@ export function AtelierSections({
                 />
               </div>
               <div className="sm:col-span-2 border border-[#49302A]/14 bg-[#FFF9F2] p-7 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                <div className="space-y-1.5 max-w-lg">
+                <div className="relative z-20 space-y-1.5 max-w-lg">
                   <p className="text-[12px] tracking-[0.16em] uppercase text-[#A98A60]">
                     Витрина выпускников
                   </p>
@@ -409,7 +310,7 @@ export function AtelierSections({
                 <button
                   type="button"
                   onClick={onOpenAuth}
-                  className="px-5 py-2.5 border border-[#541426] text-[#541426] hover:bg-[#541426] hover:text-[#F9EFE5] text-[13px] font-medium transition-colors rounded-sm whitespace-nowrap shrink-0 cursor-pointer"
+                  className="relative z-20 px-5 py-2.5 border border-[#541426] text-[#541426] hover:bg-[#541426] hover:text-[#F9EFE5] text-[13px] font-medium transition-colors rounded-sm whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Перейти к обучению
                 </button>
@@ -424,7 +325,7 @@ export function AtelierSections({
       ===================================================================== */}
       <section id="reviews" className="bg-[#FCF6EF] text-[#34201D] py-20 md:py-28 border-t border-[#49302A]/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="max-w-2xl space-y-3 mb-12">
+          <div className="relative z-20 max-w-2xl space-y-3 mb-12">
             <p className="text-[12px] tracking-[0.22em] uppercase text-[#A98A60]">
               Обратная связь
             </p>
@@ -435,7 +336,7 @@ export function AtelierSections({
 
           {reviews.length === 0 ? (
             <div className="border border-[#49302A]/14 bg-[#FFF9F2] p-8 sm:p-10 rounded-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="space-y-2 max-w-2xl">
+              <div className="relative z-20 space-y-2 max-w-2xl">
                 <h3 className="font-editorial text-2xl text-[#34201D]">
                   Раздел открыт для реальных отзывов учеников
                 </h3>
@@ -447,7 +348,7 @@ export function AtelierSections({
               </div>
               <a
                 href="#courses"
-                className="px-5 py-2.5 bg-[#541426] text-[#F9EFE5] text-[13px] font-medium hover:bg-[#76263B] transition-colors rounded-sm whitespace-nowrap shrink-0 text-center"
+                className="relative z-20 px-5 py-2.5 bg-[#541426] text-[#F9EFE5] text-[13px] font-medium hover:bg-[#76263B] transition-colors rounded-sm whitespace-nowrap shrink-0 text-center"
               >
                 Выбрать программу
               </a>
@@ -459,7 +360,7 @@ export function AtelierSections({
                   key={rev.id}
                   className="bg-[#FFF9F2] border border-[#49302A]/14 p-7 rounded-sm flex flex-col justify-between gap-5"
                 >
-                  <div className="space-y-4">
+                  <div className="relative z-20 space-y-4">
                     <div className="flex items-center gap-1 text-[#C6A16B]" aria-label={`Оценка ${rev.rating} из 5`}>
                       {Array.from({ length: 5 }).map((_, i) => (
                         <Star
@@ -470,7 +371,7 @@ export function AtelierSections({
                     </div>
                     <p className="text-[14px] leading-[1.7] text-[#34201D]">{rev.comment}</p>
                   </div>
-                  <div className="pt-4 border-t border-[#49302A]/10">
+                  <div className="relative z-20 pt-4 border-t border-[#49302A]/10">
                     <p className="font-medium text-[14px] text-[#34201D]">{rev.authorName}</p>
                     <p className="text-[12px] text-[#78645A] mt-0.5">{rev.courseTitle}</p>
                   </div>
@@ -485,7 +386,7 @@ export function AtelierSections({
           SECTION 6: FAQ
       ===================================================================== */}
       <section id="faq" className="bg-[#F7EDE3] text-[#34201D] py-20 md:py-24 border-t border-[#49302A]/10">
-        <div className="max-w-4xl mx-auto px-5 sm:px-8">
+        <div className="relative z-20 max-w-4xl mx-auto px-5 sm:px-8">
           <div className="space-y-3 mb-12">
             <p className="text-[12px] tracking-[0.22em] uppercase text-[#A98A60]">
               Вопросы и ответы
@@ -531,7 +432,7 @@ export function AtelierSections({
           SECTION 7: КОНТАКТЫ & FOOTER
       ===================================================================== */}
       <footer id="contacts" className="bg-[#351A19] text-[#F9EFE5] pt-20 pb-12 border-t border-[#C6A16B]/25">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="relative z-20 max-w-7xl mx-auto px-5 sm:px-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-[#C6A16B]/20">
             <div className="md:col-span-5 space-y-5">
               <BrandLogo
@@ -547,13 +448,62 @@ export function AtelierSections({
             </div>
 
             <div className="md:col-span-3 space-y-3">
-              <p className="text-[11px] tracking-[0.2em] uppercase text-[#C6A16B]">Навигация</p>
+              <p className="text-[11px] tracking-[0.2em] uppercase text-[#C6A16B]">Страницы академии</p>
               <ul className="space-y-2.5 text-[14px] text-[#F9EFE5]/80">
-                <li><a href="#hero" className="hover:text-[#E2C18A] transition-colors">Главная</a></li>
-                <li><a href="#about" className="hover:text-[#E2C18A] transition-colors">О программе</a></li>
-                <li><a href="#learn" className="hover:text-[#E2C18A] transition-colors">Чему вы научитесь</a></li>
-                <li><a href="#courses" className="hover:text-[#E2C18A] transition-colors">Курсы академии</a></li>
-                <li><a href="#reviews" className="hover:text-[#E2C18A] transition-colors">Отзывы</a></li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage?.('home')}
+                    className="hover:text-[#E2C18A] transition-colors cursor-pointer"
+                  >
+                    Главная страница
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage?.('courses')}
+                    className="hover:text-[#E2C18A] transition-colors cursor-pointer"
+                  >
+                    Каталог курсов
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage?.('about-chef')}
+                    className="hover:text-[#E2C18A] transition-colors cursor-pointer"
+                  >
+                    О шеф-кондитере
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage?.('reviews')}
+                    className="hover:text-[#E2C18A] transition-colors cursor-pointer"
+                  >
+                    Отзывы учеников
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage?.('faq')}
+                    className="hover:text-[#E2C18A] transition-colors cursor-pointer"
+                  >
+                    Вопросы и ответы (FAQ)
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage?.('contacts')}
+                    className="hover:text-[#E2C18A] transition-colors cursor-pointer"
+                  >
+                    Контакты ателье
+                  </button>
+                </li>
               </ul>
             </div>
 
@@ -590,16 +540,32 @@ export function AtelierSections({
           <div className="pt-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5 text-[12px] text-[#F9EFE5]/60">
             <p>© {new Date().getFullYear()} ZEFIRELLE — Zephyr Art. Все права защищены.</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              {legalDocuments.map((docItem) => (
-                <button
-                  key={docItem.id}
-                  type="button"
-                  onClick={() => onOpenLegalDoc(docItem)}
-                  className="hover:text-[#E2C18A] transition-colors cursor-pointer text-left"
-                >
-                  {docItem.title.replace(/\s*\(.*?\)\s*/g, '')}
-                </button>
-              ))}
+              <button
+                type="button"
+                onClick={() => onNavigatePage?.('privacy')}
+                className="hover:text-[#E2C18A] transition-colors cursor-pointer text-left"
+              >
+                Политика конфиденциальности (152-ФЗ)
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigatePage?.('offer')}
+                className="hover:text-[#E2C18A] transition-colors cursor-pointer text-left"
+              >
+                Публичная оферта
+              </button>
+              {legalDocuments
+                .filter((d) => d.slug !== 'privacy-policy' && d.slug !== 'public-offer')
+                .map((docItem) => (
+                  <button
+                    key={docItem.id}
+                    type="button"
+                    onClick={() => onOpenLegalDoc(docItem)}
+                    className="hover:text-[#E2C18A] transition-colors cursor-pointer text-left"
+                  >
+                    {docItem.title.replace(/\s*\(.*?\)\s*/g, '')}
+                  </button>
+                ))}
             </div>
           </div>
         </div>

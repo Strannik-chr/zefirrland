@@ -142,8 +142,8 @@ export function HeroScrollShowcase({}: HeroScrollShowcaseProps) {
           />
         </div>
 
-        {/* Left Editorial Typography Block — Positioned directly inside the left canvas space */}
-        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-9 lg:px-14 py-12 sm:py-16 lg:py-8">
+        {/* Left Editorial Typography Block — Positioned directly inside the left canvas space (z-20 above z-[15] flowers) */}
+        <div className="relative z-20 w-full max-w-[1440px] mx-auto px-5 sm:px-9 lg:px-14 py-12 sm:py-16 lg:py-8">
           <div className="max-w-[600px] xl:max-w-[650px]">
             {/* Eyebrow + Hairline Golden Rule */}
             <div className="hero-reveal mb-4 sm:mb-5">
@@ -309,7 +309,7 @@ export function HeroScrollShowcase({}: HeroScrollShowcaseProps) {
             </div>
           </div>
 
-          <div ref={stageCaptionRef} className="mt-9 text-center max-w-xl space-y-2">
+          <div ref={stageCaptionRef} className="relative z-20 mt-9 text-center max-w-xl space-y-2">
             <p className="text-[11px] tracking-[0.26em] uppercase text-[#541426]">
               От каждого лепестка — к целостной композиции
             </p>

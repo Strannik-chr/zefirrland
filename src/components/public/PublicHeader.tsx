@@ -3,27 +3,31 @@ import { Menu, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { SiteSettings } from '../../types/platform';
 import { BrandLogo } from './BrandLogo';
+import { PublicPageId } from './PublicPages';
 
 interface PublicHeaderProps {
   settings: SiteSettings;
-  onNavigateHome: () => void;
+  activePage: PublicPageId;
+  onNavigatePage: (page: PublicPageId) => void;
   onOpenAuth: () => void;
   onOpenCabinet: () => void;
   onOpenAdmin: () => void;
   isSubPage?: boolean;
 }
 
-const NAV_ITEMS = [
-  { href: '#hero', label: 'Главная' },
-  { href: '#about', label: 'О программе' },
-  { href: '#learn', label: 'Чему вы научитесь' },
-  { href: '#courses', label: 'Курсы' },
-  { href: '#contacts', label: 'Контакты' },
+const NAV_ITEMS: Array<{ page: PublicPageId; href: string; label: string }> = [
+  { page: 'home', href: '/', label: 'Главная' },
+  { page: 'courses', href: '/courses', label: 'Каталог курсов' },
+  { page: 'about-chef', href: '/about-chef', label: 'О кондитере' },
+  { page: 'reviews', href: '/reviews', label: 'Отзывы' },
+  { page: 'faq', href: '/faq', label: 'FAQ' },
+  { page: 'contacts', href: '/contacts', label: 'Контакты' },
 ];
 
 export function PublicHeader({
   settings,
-  onNavigateHome,
+  activePage,
+  onNavigatePage,
   onOpenAuth,
   onOpenCabinet,
   onOpenAdmin,
@@ -42,15 +46,10 @@ export function PublicHeader({
 
   const isCompact = scrolled || isSubPage;
 
-  const handleAnchorClick = (href: string) => {
+  const handleNavClick = (e: React.MouseEvent, page: PublicPageId) => {
+    e.preventDefault();
     setMobileOpen(false);
-    if (isSubPage) {
-      onNavigateHome();
-      setTimeout(() => {
-        const el = document.querySelector(href);
-        el?.scrollIntoView({ behavior: 'smooth' });
-      }, 60);
-    }
+    onNavigatePage(page);
   };
 
   return (
@@ -66,7 +65,7 @@ export function PublicHeader({
         <div className="flex items-center gap-6 lg:gap-8 shrink-0">
           <button
             type="button"
-            onClick={onNavigateHome}
+            onClick={() => onNavigatePage('home')}
             className="cursor-pointer focus-visible:outline-[#C6A16B] transition-opacity hover:opacity-95"
             aria-label="ZEFIRELLE — На главную"
           >
@@ -89,18 +88,23 @@ export function PublicHeader({
         {/* Center: Clean Editorial Navigation */}
         <nav
           aria-label="Основная навигация"
-          className="hidden lg:flex items-center justify-center gap-8 xl:gap-11 text-[16px] xl:text-[17px] font-editorial tracking-[0.03em] text-[#F7EDE3]/92"
+          className="hidden lg:flex items-center justify-center gap-7 xl:gap-9 text-[16px] xl:text-[17px] font-editorial tracking-[0.03em] text-[#F7EDE3]/92"
         >
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={() => handleAnchorClick(item.href)}
-              className="py-1 whitespace-nowrap shrink-0 hover:text-[#E5C48F] transition-colors relative after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-px after:w-0 after:bg-[#D2AE79] hover:after:w-full after:transition-all after:duration-300"
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isActive = activePage === item.page;
+            return (
+              <a
+                key={item.page}
+                href={item.href}
+                onClick={(e) => handleNavClick(e, item.page)}
+                className={`py-1 whitespace-nowrap shrink-0 hover:text-[#E5C48F] transition-colors relative after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-px after:bg-[#D2AE79] after:transition-all after:duration-300 ${
+                  isActive ? 'text-[#E5C48F] after:w-full' : 'after:w-0 hover:after:w-full'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
         </nav>
 
         {/* Right: Outlined Golden «Войти» Button + Mobile Menu Trigger */}
@@ -145,9 +149,9 @@ export function PublicHeader({
           <nav className="flex flex-col gap-1 font-editorial text-xl">
             {NAV_ITEMS.map((item) => (
               <a
-                key={item.href}
+                key={item.page}
                 href={item.href}
-                onClick={() => handleAnchorClick(item.href)}
+                onClick={(e) => handleNavClick(e, item.page)}
                 className="py-3 text-[#F7EDE3]/92 hover:text-[#E5C48F] border-b border-[#C6A16B]/15"
               >
                 {item.label}

@@ -10,8 +10,6 @@ export const auth = getAuth(app);
 export const googleAuthProvider = new GoogleAuthProvider();
 googleAuthProvider.setCustomParameters({ prompt: 'select_account' });
 
-export const BOOTSTRAPPED_SUPERADMIN_EMAIL = 'vahabxhshshbs9555@gmail.com';
-
 export enum OperationType {
   CREATE = 'create',
   UPDATE = 'update',

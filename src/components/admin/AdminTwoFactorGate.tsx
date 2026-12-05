@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft, KeyRound, ShieldCheck } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ArrowLeft, KeyRound, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface AdminTwoFactorGateProps {
@@ -13,28 +13,43 @@ interface SetupPayload {
   secretMasked?: string;
   otpauthUri?: string | null;
   recoveryCodes: string[];
+  resetCompleted?: boolean;
 }
 
 export function AdminTwoFactorGate({ onVerified, onCancel }: AdminTwoFactorGateProps) {
-  const { firebaseUser, getIdToken, setAdmin2faToken } = useAuth();
+  const { firebaseUser, getIdToken, csrfToken, setAdmin2faToken, refreshSessionsAndSecurity } =
+    useAuth();
   const [setupData, setSetupData] = useState<SetupPayload | null>(null);
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
+
+  const buildHeaders = useCallback(async () => {
+    const idToken = await getIdToken();
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (idToken && idToken !== 'cookie_session') {
+      headers['Authorization'] = `Bearer ${idToken}`;
+    }
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken;
+    }
+    return headers;
+  }, [csrfToken, getIdToken]);
 
   useEffect(() => {
     let active = true;
     const init = async () => {
       try {
-        const idToken = await getIdToken();
-        if (!idToken) return;
+        const headers = await buildHeaders();
         const resp = await fetch('/api/admin/2fa/setup', {
           method: 'POST',
-          headers: {
-            Authorization: `Bearer ${idToken}`,
-            'Content-Type': 'application/json',
-          },
+          credentials: 'include',
+          headers,
         });
         if (!resp.ok) throw new Error('Не удалось инициализировать 2FA.');
         const data = (await resp.json()) as SetupPayload;
@@ -49,20 +64,19 @@ export function AdminTwoFactorGate({ onVerified, onCancel }: AdminTwoFactorGateP
     return () => {
       active = false;
     };
-  }, [getIdToken]);
+  }, [buildHeaders]);
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setInfoMsg(null);
     setSubmitting(true);
     try {
-      const idToken = await getIdToken();
+      const headers = await buildHeaders();
       const resp = await fetch('/api/admin/2fa/verify', {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          'Content-Type': 'application/json',
-        },
+        credentials: 'include',
+        headers,
         body: JSON.stringify({ code: code.trim() }),
       });
       const data = (await resp.json()) as {
@@ -75,11 +89,45 @@ export function AdminTwoFactorGate({ onVerified, onCancel }: AdminTwoFactorGateP
         return;
       }
       setAdmin2faToken(data.admin2faToken);
+      await refreshSessionsAndSecurity();
       onVerified();
     } catch {
       setError('Ошибка проверки кода 2FA.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleResetAndReEnroll = async () => {
+    if (!code.trim()) {
+      setError('Для безопасного перевыпуска 2FA введите текущий код TOTP или резервный код в поле ниже.');
+      return;
+    }
+    setError(null);
+    setInfoMsg(null);
+    setResetting(true);
+    try {
+      const headers = await buildHeaders();
+      const resp = await fetch('/api/admin/2fa/reset', {
+        method: 'POST',
+        credentials: 'include',
+        headers,
+        body: JSON.stringify({ code: code.trim() }),
+      });
+      const data = (await resp.json()) as SetupPayload & { error?: { message?: string } };
+      if (!resp.ok) {
+        setError(data.error?.message || 'Не удалось перевыпустить секрет 2FA.');
+        return;
+      }
+      setSetupData(data);
+      setCode('');
+      setInfoMsg(
+        'Старый секрет 2FA аннулирован. Сохраните новый ключ TOTP и новые одноразовые резервные коды, затем подтвердите вход.'
+      );
+    } catch {
+      setError('Ошибка перевыпуска 2FA.');
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -114,11 +162,13 @@ export function AdminTwoFactorGate({ onVerified, onCancel }: AdminTwoFactorGateP
           <div className="h-32 bg-[#EAD9C9]/45 rounded-sm animate-pulse" />
         ) : (
           <>
-            {setupData && !setupData.alreadyEnrolled && setupData.secret && (
+            {setupData && (!setupData.alreadyEnrolled || setupData.resetCompleted) && setupData.secret && (
               <div className="space-y-4 bg-[#FCF6EF] border border-[#49302A]/14 p-5 rounded-sm">
                 <div className="space-y-1">
                   <p className="text-xs font-semibold text-[#34201D]">
-                    Первичная настройка TOTP (RFC 6238)
+                    {setupData.resetCompleted
+                      ? 'Новый ключ TOTP после перевыпуска 2FA'
+                      : 'Первичная настройка TOTP (RFC 6238)'}
                   </p>
                   <p className="text-xs text-[#78645A]">
                     Добавьте ключ вручную в приложение аутентификатора:
@@ -148,6 +198,21 @@ export function AdminTwoFactorGate({ onVerified, onCancel }: AdminTwoFactorGateP
               </div>
             )}
 
+            {import.meta.env.MODE !== 'production' &&
+              firebaseUser?.email === 'admin@zefirelle.local' && (
+                <div className="p-3.5 bg-[#F7EDE3] border border-[#C6A16B]/45 rounded-sm text-xs space-y-1">
+                  <p className="font-semibold text-[#541426]">
+                    [Dev / Test Mode] Тестовый администратор (admin@zefirelle.local)
+                  </p>
+                  <p className="text-[#49302A]">
+                    Резервные одноразовые коды для входа:{' '}
+                    <code className="font-mono font-semibold select-all">ADMIN-REC1</code>,{' '}
+                    <code className="font-mono font-semibold select-all">ADMIN-REC2</code>,{' '}
+                    <code className="font-mono font-semibold select-all">ADMIN-REC3</code>
+                  </p>
+                </div>
+              )}
+
             <form onSubmit={handleVerify} className="space-y-4">
               <div className="space-y-1.5">
                 <label htmlFor="totp-code" className="block text-xs text-[#78645A]">
@@ -174,6 +239,12 @@ export function AdminTwoFactorGate({ onVerified, onCancel }: AdminTwoFactorGateP
                 </p>
               )}
 
+              {infoMsg && (
+                <p className="text-xs text-[#476A4F] bg-[#476A4F]/10 border border-[#476A4F]/25 p-3 rounded-sm">
+                  {infoMsg}
+                </p>
+              )}
+
               <button
                 type="submit"
                 disabled={submitting}
@@ -181,6 +252,21 @@ export function AdminTwoFactorGate({ onVerified, onCancel }: AdminTwoFactorGateP
               >
                 {submitting ? 'Проверка...' : 'Подтвердить и открыть панель управления'}
               </button>
+
+              <div className="pt-2 border-t border-[#49302A]/12 flex items-center justify-between">
+                <span className="text-[11px] text-[#78645A]">
+                  Нужно сменить устройство аутентификатора?
+                </span>
+                <button
+                  type="button"
+                  disabled={resetting}
+                  onClick={() => void handleResetAndReEnroll()}
+                  className="inline-flex items-center gap-1.5 text-xs text-[#541426] hover:underline cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Сбросить и перевыпустить 2FA</span>
+                </button>
+              </div>
             </form>
           </>
         )}
